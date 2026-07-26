@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohammad Freihat — WordPress Developer &amp; SEO Specialist</title>
+<meta name="description" content="Software engineer and WordPress developer with 2+ years building custom plugins, business solutions and SEO-optimized websites. Amman, Jordan.">
+<meta name="theme-color" content="#000000">
+<style>
+:root{
+  --void:#000;
+  --ink:#f2f6f8;
+  --dim:#7f8c96;
+  --dimmer:#6b7a87;
+  --line:rgba(255,255,255,.10);
+  --teal:#4fd6c8;
+  --cyan:#63c8ff;
+  --blue:#3b6cff;
+  --maxw:1080px;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+  --sans:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+  --ease:cubic-bezier(.22,.7,.28,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--void)}
+body{
+  margin:0;background:var(--void);color:var(--ink);
+  font:16px/1.7 var(--sans);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:600;letter-spacing:-.03em}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+
+/* ambient corner glows */
+.aura{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.85}
+.aura::before,.aura::after{content:"";position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(60px)}
+.aura::before{top:-32vmax;left:-26vmax;background:radial-gradient(circle,rgba(79,214,200,.16),transparent 62%)}
+.aura::after{bottom:-38vmax;right:-30vmax;background:radial-gradient(circle,rgba(59,108,255,.13),transparent 62%)}
+
+#field{position:fixed;inset:0;z-index:1;pointer-events:none}
+main{position:relative;z-index:2}
+
+/* ---------- preloader ---------- */
+#boot{
+  position:fixed;inset:0;z-index:100;background:var(--void);
+  display:grid;place-items:center;
+  transition:opacity .8s var(--ease),visibility .8s;
+}
+#boot.done{opacity:0;visibility:hidden;pointer-events:none}
+.boot-inner{text-align:center}
+.boot-bars{display:flex;gap:3px;justify-content:center;margin-bottom:22px;height:34px;align-items:flex-end}
+.boot-bars i{
+  display:block;width:2px;height:8px;background:var(--dimmer);
+  transform-origin:bottom;transition:height .25s var(--ease),background-color .25s var(--ease);
+}
+.boot-bars i.on{background:var(--teal)}
+.boot-count{font:500 13px/1 var(--mono);letter-spacing:.18em;color:var(--teal)}
+
+/* ---------- nav ---------- */
+.nav{
+  position:fixed;top:22px;right:28px;z-index:60;
+  display:flex;align-items:center;gap:18px;
+  padding:11px 22px;border-radius:999px;
+  border:1px solid var(--line);
+  background:rgba(10,14,16,.55);
+  backdrop-filter:blur(14px);
+  font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  opacity:0;transform:translateY(-10px);
+  transition:opacity .8s var(--ease) .3s,transform .8s var(--ease) .3s,box-shadow .4s var(--ease);
+}
+.ready .nav{opacity:1;transform:none}
+.nav.glow{box-shadow:0 0 34px rgba(79,214,200,.22)}
+.nav a{color:var(--dim);text-decoration:none;transition:color .25s var(--ease)}
+.nav a:hover,.nav a:focus-visible{color:var(--ink)}
+.nav .rule{width:34px;height:1px;background:var(--line)}
+:focus-visible{outline:1px solid var(--teal);outline-offset:4px;border-radius:2px}
+@media (max-width:700px){
+  .nav{top:16px;right:16px;left:16px;justify-content:center;gap:14px;padding:10px 16px}
+  .nav .rule{width:20px}
+}
+
+/* ---------- hero ---------- */
+.hero{
+  min-height:100svh;display:grid;place-items:center;
+  text-align:center;position:relative;padding:120px 0 90px;
+}
+.stage{perspective:1200px;margin-bottom:52px;position:relative;display:flex;justify-content:center}
+.ring{
+  width:210px;height:210px;position:relative;
+  transform:rotateY(var(--spin,0deg));
+  transform-style:preserve-3d;
+  will-change:transform;
+}
+/* glass rim */
+.ring::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 200deg,
+    rgba(255,255,255,.06) 0deg,
+    var(--teal) 55deg,
+    var(--cyan) 110deg,
+    var(--blue) 150deg,
+    rgba(255,255,255,.10) 210deg,
+    rgba(255,255,255,.03) 300deg,
+    rgba(255,255,255,.06) 360deg);
+  -webkit-mask:radial-gradient(circle,transparent 0 88px,#000 89px 100%);
+  mask:radial-gradient(circle,transparent 0 88px,#000 89px 100%);
+  filter:drop-shadow(0 0 22px rgba(79,214,200,.4));
+}
+/* inner pane */
+.ring::after{
+  content:"";position:absolute;inset:26px;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.07),rgba(255,255,255,.01) 58%,transparent 72%);
+  border:1px solid rgba(255,255,255,.07);
+}
+.mono-mark{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font:600 52px/1 var(--sans);letter-spacing:-.05em;
+  background:linear-gradient(150deg,#fff,var(--teal) 44%,var(--blue));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 16px rgba(99,200,255,.35));
+}
+/* the crossing tails below the ring */
+.tails{position:absolute;top:calc(100% - 14px);left:50%;transform:translateX(-50%);
+  width:220px;height:300px;opacity:.32;pointer-events:none;z-index:-1}
+.tails path{fill:none;stroke:url(#tailgrad);stroke-width:1}
+
+.hero h1{font-size:clamp(38px,7.4vw,74px)}
+.hero .role{
+  font:500 11px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;
+  color:var(--teal);margin:0 0 26px;
+}
+.hero .lede{max-width:56ch;margin:26px auto 0;color:var(--dim);font-size:clamp(15px,1.8vw,17px)}
+.meta{margin-top:38px}
+.meta > span{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 26px}
+.meta a{
+  font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--dim);text-decoration:none;padding-bottom:5px;
+  border-bottom:1px solid var(--line);transition:color .25s var(--ease),border-color .25s var(--ease)
+}
+.meta a:hover{color:var(--ink);border-bottom-color:var(--teal)}
+.scroll-hint{
+  position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
+  font:500 10px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--dimmer);
+}
+.scroll-hint::after{
+  content:"";display:block;width:1px;height:34px;margin:12px auto 0;
+  background:linear-gradient(var(--dimmer),transparent);
+}
+
+/* hero line rise */
+.rise{display:block;overflow:hidden}
+.rise > span{display:block;transform:translateY(110%);opacity:0}
+.ready .rise > span{
+  transform:none;opacity:1;
+  transition:transform .9s var(--ease),opacity .9s var(--ease);
+  transition-delay:var(--d,0ms);
+}
+.meta.rise > span{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 26px}
+
+/* ---------- sections ---------- */
+section{padding:120px 0;position:relative}
+section + section{border-top:1px solid var(--line)}
+.label{
+  font:500 10px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;
+  color:var(--teal);margin:0 0 18px;display:flex;align-items:center;gap:12px;
+}
+.label i{font-style:normal;color:var(--dimmer)}
+section h2{font-size:clamp(26px,4.4vw,44px);margin-bottom:8px}
+.sub{color:var(--dim);max-width:54ch;margin:16px 0 0}
+
+/* skills */
+.skills{display:grid;gap:1px;margin-top:56px;background:var(--line);
+  border:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.skill{background:#050708;padding:30px 26px;transition:background-color .4s var(--ease)}
+.skill:hover{background:#0a1013}
+.skill .n{font:500 10px/1 var(--mono);letter-spacing:.2em;color:var(--dimmer);display:block;margin-bottom:16px}
+.skill h3{font-size:15px;letter-spacing:-.01em;margin-bottom:12px}
+.skill p{margin:0;font-size:14px;color:var(--dim);line-height:1.7}
+
+/* work */
+.projects{display:grid;gap:1px;margin-top:56px;background:var(--line);
+  border:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.proj{background:#050708;padding:34px 30px;display:flex;flex-direction:column;
+  transition:background-color .4s var(--ease)}
+.proj:hover{background:#0a1013}
+.proj .head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.proj h3{font-size:18px}
+.proj .ver{font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--dimmer);
+  margin-left:auto;white-space:nowrap}
+.proj p{margin:0 0 20px;font-size:14px;color:var(--dim);line-height:1.7;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tags span{font:500 9px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:6px 11px}
+.repo{display:inline-flex;align-items:center;gap:8px;margin-top:20px;
+  font:500 10px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;
+  color:var(--dim);text-decoration:none;padding-bottom:6px;
+  border-bottom:1px solid var(--line);align-self:flex-start;
+  transition:color .25s var(--ease),border-color .25s var(--ease)}
+.repo:hover,.repo:focus-visible{color:var(--teal);border-bottom-color:var(--teal)}
+.repo svg{width:13px;height:13px;fill:currentColor;flex:none}
+.private{margin-top:20px;font:500 10px/1 var(--mono);letter-spacing:.18em;
+  text-transform:uppercase;color:var(--dimmer);align-self:flex-start}
+.note{margin-top:28px;font-size:13px;color:var(--dimmer);max-width:60ch}
+
+/* timeline — signature */
+.timeline{position:relative;margin-top:60px;padding-left:38px}
+.timeline::before{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:1px;background:var(--line)}
+.timeline::after{
+  content:"";position:absolute;left:8px;top:8px;width:1px;
+  height:calc(var(--progress,0) * (100% - 16px));
+  background:linear-gradient(var(--teal),var(--cyan),var(--blue));
+  box-shadow:0 0 12px rgba(79,214,200,.55);
+}
+.job{position:relative;padding-bottom:52px}
+.job:last-child{padding-bottom:0}
+.job::before{
+  content:"";position:absolute;left:-34px;top:9px;width:9px;height:9px;border-radius:50%;
+  background:var(--void);border:1px solid var(--dimmer);
+  transition:border-color .5s var(--ease),background-color .5s var(--ease),box-shadow .5s var(--ease);
+}
+.job.lit::before{border-color:var(--teal);background:var(--teal);box-shadow:0 0 14px rgba(79,214,200,.8)}
+.job .top{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.job h3{font-size:19px}
+.job .org{color:var(--cyan);font-size:14px;font-weight:500}
+.job .when{margin-left:auto;font:500 10px/1 var(--mono);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--dimmer);white-space:nowrap}
+.job ul{margin:16px 0 0;padding-left:18px;color:var(--dim);font-size:15px}
+.job li{margin-bottom:8px}
+.job li::marker{color:var(--dimmer)}
+.job strong{color:var(--ink);font-weight:500}
+@media (max-width:640px){.job .when{margin-left:0;width:100%}}
+
+/* education */
+.edu{list-style:none;padding:0;margin:56px 0 0}
+.edu li{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;
+  padding:22px 0;border-top:1px solid var(--line)}
+.edu li:last-child{border-bottom:1px solid var(--line)}
+.edu .what{font-weight:500}
+.edu .where{color:var(--dim);font-size:14px}
+.edu .yr{margin-left:auto;font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--dimmer)}
+
+/* contact */
+.cta{
+  display:inline-flex;align-items:center;gap:14px;margin-top:38px;
+  padding:16px 30px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(10,14,16,.5);text-decoration:none;
+  font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  transition:border-color .3s var(--ease),box-shadow .3s var(--ease),transform .3s var(--ease);
+}
+.cta:hover{border-color:var(--teal);box-shadow:0 0 34px rgba(79,214,200,.28);transform:translateY(-2px)}
+.cta span:last-child{color:var(--teal)}
+footer{padding:60px 0 70px;border-top:1px solid var(--line);
+  font:500 10px/1.8 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dimmer);
+  display:flex;flex-wrap:wrap;gap:10px 24px}
+
+/* reveals */
+.reveal{opacity:0;transform:translateY(30px)}
+.reveal.in{opacity:1;transform:none;
+  transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0ms)}
+
+/* ---------- mobile: lighten the scene ---------- */
+@media (max-width:700px){
+  .ring{width:150px;height:150px}
+  .ring::before{-webkit-mask:radial-gradient(circle,transparent 0 62px,#000 63px 100%);
+                mask:radial-gradient(circle,transparent 0 62px,#000 63px 100%)}
+  .ring::after{inset:19px}
+  .mono-mark{font-size:38px}
+  .tails{display:none}
+  .hero{padding:96px 0 150px}
+  .scroll-hint{bottom:24px}
+  .scroll-hint::after{height:24px;margin-top:8px}
+  section{padding:88px 0}
+  .aura{opacity:.6}
+}
+
+/* ---------- language toggle ---------- */
+.langbtn{
+  appearance:none;background:none;border:0;cursor:pointer;color:var(--dim);
+  font:600 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  padding:0;transition:color .25s var(--ease);
+}
+.langbtn:hover,.langbtn:focus-visible{color:var(--ink)}
+
+/* ---------- RTL (Arabic) ---------- */
+html[lang="ar"] body,
+html[lang="ar"] .lede,html[lang="ar"] .sub,html[lang="ar"] .skill p,
+html[lang="ar"] .proj p,html[lang="ar"] .job li,html[lang="ar"] h1,
+html[lang="ar"] h2,html[lang="ar"] h3{
+  font-family:"Segoe UI","Tahoma","Noto Sans Arabic","Dubai",var(--sans);
+}
+html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:normal}
+[dir="rtl"] .timeline{padding-left:0;padding-right:38px}
+[dir="rtl"] .timeline::before,[dir="rtl"] .timeline::after{left:auto;right:8px}
+[dir="rtl"] .job::before{left:auto;right:-34px}
+[dir="rtl"] .job .when{margin-left:0;margin-right:auto}
+[dir="rtl"] .edu .yr{margin-left:0;margin-right:auto}
+[dir="rtl"] footer .wrap span[style]{margin-left:0!important;margin-right:auto}
+[dir="rtl"] .cta span:last-child{display:inline-block;transform:scaleX(-1)}
+[dir="rtl"] .skill p,[dir="rtl"] .proj p,[dir="rtl"] .job li,
+[dir="rtl"] .lede,[dir="rtl"] .sub{line-height:1.9}
+
+/* ---------- reduced motion: static, fully readable ---------- */
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .reveal,.rise > span{opacity:1!important;transform:none!important;transition:none!important}
+  .nav{opacity:1!important;transform:none!important;transition:none!important}
+  .ring{transform:none!important}
+  .timeline::after{display:none}
+  .job::before{border-color:var(--teal);background:var(--teal);transition:none}
+  .cta:hover{transform:none}
+  #field{display:none}
+  #boot{display:none}
+}
+</style>
+</head>
+<body>
+
+<div id="boot" role="status" aria-label="Loading">
+  <div class="boot-inner">
+    <div class="boot-bars" aria-hidden="true"></div>
+    <div class="boot-count"><span id="bootn">0</span>/36</div>
+  </div>
+</div>
+
+<div class="aura" aria-hidden="true"></div>
+<canvas id="field" aria-hidden="true"></canvas>
+
+<nav class="nav" aria-label="Primary">
+  <a href="#work">Work</a>
+  <span class="rule" aria-hidden="true"></span>
+  <a href="#experience">Experience</a>
+  <span class="rule" aria-hidden="true"></span>
+  <a href="#contact">Contact</a>
+  <span class="rule" aria-hidden="true"></span>
+  <button id="lang" class="langbtn" type="button" aria-label="التبديل إلى العربية">ع</button>
+</nav>
+
+<main>
+
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="stage" aria-hidden="true">
+        <div class="ring" id="ring">
+          <div class="mono-mark">MF</div>
+        </div>
+        <svg class="tails" viewBox="0 0 220 300" aria-hidden="true">
+          <defs>
+            <linearGradient id="tailgrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4fd6c8" stop-opacity=".9"/>
+              <stop offset="100%" stop-color="#3b6cff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M78 0 C 10 120, 210 190, 110 300"/>
+          <path d="M142 0 C 210 120, 10 190, 110 300"/>
+        </svg>
+      </div>
+
+      <p class="role rise"><span style="--d:60ms">Amman, Jordan — Available for work</span></p>
+      <h1>
+        <span class="rise"><span style="--d:140ms">Mohammad Freihat</span></span>
+      </h1>
+      <p class="lede rise"><span style="--d:260ms">WordPress developer and software engineer. 2+ years building custom plugins, themes and SEO-optimized sites — including bilingual Arabic / English (RTL &amp; LTR) builds — across the full delivery cycle, from design files to PHP / MySQL back-end, security, performance and technical SEO.</span></p>
+      <div class="meta rise"><span style="--d:360ms">
+        <a href="mailto:freihat120@gmail.com">Email</a>
+        <a href="tel:+962795352070" dir="ltr" style="unicode-bidi:isolate">+962 79 535 2070</a>
+        <a href="https://www.linkedin.com/in/mohammad-freihat-045261105" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/freihat1993" target="_blank" rel="noopener">GitHub</a>
+      </span></div>
+    </div>
+    <div class="scroll-hint" aria-hidden="true">Scroll</div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap">
+      <p class="label reveal"><i>01</i> Capabilities</p>
+      <h2 class="reveal" style="--d:60ms">What I build with</h2>
+      <div class="skills">
+        <div class="skill reveal" style="--d:120ms">
+          <span class="n">01</span>
+          <h3>WordPress</h3>
+          <p>Plugin &amp; theme development, hooks &amp; filters, plugin / theme APIs, ACF, custom post types &amp; fields, custom Gutenberg blocks, Elementor, WooCommerce, WPML (bilingual Arabic / English, RTL &amp; LTR), REST API &amp; AJAX.</p>
+        </div>
+        <div class="skill reveal" style="--d:170ms">
+          <span class="n">02</span>
+          <h3>Front-End</h3>
+          <p>HTML5, CSS3 / SCSS, JavaScript, jQuery, responsive design, and faithful pixel-accurate builds from Figma / XD design files.</p>
+        </div>
+        <div class="skill reveal" style="--d:220ms">
+          <span class="n">03</span>
+          <h3>Back-End</h3>
+          <p>PHP (OOP), MySQL, custom database design, and WordPress security — nonces, capability checks, sanitization &amp; escaping, prepared queries, Wordfence.</p>
+        </div>
+        <div class="skill reveal" style="--d:270ms">
+          <span class="n">04</span>
+          <h3>Performance &amp; SEO</h3>
+          <p>Core Web Vitals, caching &amp; minification (LiteSpeed), technical &amp; on-page SEO, Yoast, schema markup, XML sitemaps, redirect mapping.</p>
+        </div>
+        <div class="skill reveal" style="--d:320ms">
+          <span class="n">05</span>
+          <h3>Tools &amp; Workflow</h3>
+          <p>Git / GitHub, Joomla, Balsamiq wireframing, UI prototyping, remote collaboration.</p>
+        </div>
+        <div class="skill reveal" style="--d:370ms">
+          <span class="n">06</span>
+          <h3>QA &amp; Testing</h3>
+          <p>Manual, black-box &amp; gray-box and integration testing, Arabic / RTL QA, data migration.</p>
+        </div>
+        <div class="skill reveal" style="--d:420ms">
+          <span class="n">07</span>
+          <h3>Mobile</h3>
+          <p>Swift (native iOS), React Native, Firebase, Google Maps integration.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="wrap">
+      <p class="label reveal"><i>02</i> Selected work</p>
+      <h2 class="reveal" style="--d:60ms">WordPress plugins</h2>
+      <p class="sub reveal" style="--d:120ms">Custom plugins built from scratch — class-based architecture, custom database tables, admin settings screens and front-end rendering.</p>
+
+      <div class="projects">
+        <article class="proj reveal" style="--d:180ms">
+          <div class="head">
+            <h3>Service Booking Pro</h3>
+            <span class="ver">v2.11.5</span>
+          </div>
+          <p>Multi-step booking / quote form with service categories, bundles, extras and pricing periods. Tabbed admin panel, shadow-DOM frontend so themes can't break it, and full server-side price re-verification — client-sent totals are never trusted.</p>
+          <div class="tags"><span>PHP 8+</span><span>Shadow DOM</span><span>Custom tables</span><span>Server-verified</span></div>
+          <a class="repo" href="https://github.com/freihat1993/service-booking-pro" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>View source</span></a>
+        </article>
+
+        <article class="proj reveal" style="--d:240ms">
+          <div class="head">
+            <h3>Team Showcase Pro</h3>
+            <span class="ver">v1.10.0</span>
+          </div>
+          <p>Registers a Team Member post type with rich profile fields, rendering members on the front end as a grid or slider with 8 selectable card styles and configurable click behavior.</p>
+          <div class="tags"><span>Custom post type</span><span>Meta fields</span><span>Slider</span></div>
+          <a class="repo" href="https://github.com/freihat1993/team-showcase-pro" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>View source</span></a>
+        </article>
+
+        <article class="proj reveal" style="--d:300ms">
+          <div class="head">
+            <h3>Banner Slider Pro</h3>
+            <span class="ver">v1.1.2</span>
+          </div>
+          <p>Banner slider serving separate desktop and mobile images per slide, with rotating text groups on independent per-group timing. Includes its own security, database and activation classes.</p>
+          <div class="tags"><span>Responsive media</span><span>Custom tables</span><span>Admin UI</span></div>
+          <a class="repo" href="https://github.com/freihat1993/banner-slider-pro" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>View source</span></a>
+        </article>
+
+        <article class="proj reveal" style="--d:360ms">
+          <div class="head">
+            <h3>Pilot Studios Pricing</h3>
+            <span class="ver">v1.9.4</span>
+          </div>
+          <p>Flip-card phone mockups as pricing cards — each plan flips from a pricing face to a full-bleed video, with a booking button, price tabs with percentage adjustments, RTL support and mobile playback controls.</p>
+          <div class="tags"><span>Client work</span><span>Video UI</span><span>Booking</span></div>
+          <a class="repo" href="https://github.com/freihat1993/pilot-studios-pricing" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>View source</span></a>
+        </article>
+
+        <article class="proj reveal" style="--d:480ms">
+          <div class="head">
+            <h3>Social Media Pricing Showcase</h3>
+            <span class="ver">v1.0.1</span>
+          </div>
+          <p>Reels/TikTok-style pricing showcase built around a phone mockup, with a hover reel experience and booking call-to-action.</p>
+          <div class="tags"><span>Front-end</span><span>Motion</span><span>CTA</span></div>
+          <a class="repo" href="https://github.com/freihat1993/social-media-pricing-showcase" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>View source</span></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="wrap">
+      <p class="label reveal"><i>03</i> Experience</p>
+      <h2 class="reveal" style="--d:60ms">A track record of delivery</h2>
+
+      <div class="timeline">
+        <article class="job reveal">
+          <div class="top">
+            <h3>WordPress Developer</h3>
+            <span class="org">Checkers Inc.</span>
+            <span class="when">Dec 2025 — Present</span>
+          </div>
+          <ul>
+            <li>Develop and maintain custom WordPress plugins and business solutions for a range of client industries.</li>
+            <li>Own delivery across the stack — front-end and back-end development through technical SEO and site performance.</li>
+            <li>Build responsive, bilingual Arabic / English (RTL &amp; LTR) sites from design files using Elementor, custom Gutenberg blocks and ACF.</li>
+            <li>Handle performance and security work — caching, minification, Core Web Vitals and hardening — alongside on-page SEO, schema and sitemap fixes.</li>
+            <li>Built and delivered a WooCommerce store, covering the front-end build, product pages and store configuration.</li>
+          </ul>
+        </article>
+
+        <article class="job reveal">
+          <div class="top">
+            <h3>Freelance Developer</h3>
+            <span class="org">Palecoin App · US client</span>
+            <span class="when">Jun 2022 — Jul 2022</span>
+          </div>
+          <ul>
+            <li>Part of a development team building a cryptocurrency trading application.</li>
+            <li>Designed and developed the trading section of the app using React Native.</li>
+          </ul>
+        </article>
+
+        <article class="job reveal">
+          <div class="top">
+            <h3>iOS Developer — Upskilling Program</h3>
+            <span class="org">HTU University</span>
+            <span class="when">May 2022 — Sep 2022</span>
+          </div>
+          <ul>
+            <li>Built a complete iOS application from the ground up over an intensive 3-month course — registration, log-in journey and full app navigation.</li>
+            <li>Delivered both front-end and back-end using Swift, with Balsamiq for interface design.</li>
+            <li>Integrated the app with Firebase and Google Maps. Awarded <strong>Best Project Design</strong> in the course.</li>
+          </ul>
+        </article>
+
+        <article class="job reveal">
+          <div class="top">
+            <h3>Quality Assurance</h3>
+            <span class="org">BeMotion</span>
+            <span class="when">Nov 2021 — Mar 2022</span>
+          </div>
+          <ul>
+            <li>Ensured all requirements were tested and functioning correctly against provided specifications.</li>
+            <li>Ran manual, black-box, gray-box and integration testing, plus data migration across multiple methods.</li>
+          </ul>
+        </article>
+
+        <article class="job reveal">
+          <div class="top">
+            <h3>WordPress &amp; Joomla Developer</h3>
+            <span class="org">Checkers Inc.</span>
+            <span class="when">Feb 2020 — Nov 2021</span>
+          </div>
+          <ul>
+            <li>Worked as part of a small team, involved at multiple levels across all projects.</li>
+            <li>Gained a broad view of IT project methodology while delivering WordPress and business-solution projects.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="education">
+    <div class="wrap">
+      <p class="label reveal"><i>04</i> Background</p>
+      <h2 class="reveal" style="--d:60ms">Education &amp; certifications</h2>
+      <ul class="edu">
+        <li class="reveal" style="--d:120ms"><span class="what">B.Sc. Software Engineering</span> <span class="where">WISE University</span> <span class="yr">2020</span></li>
+        <li class="reveal" style="--d:180ms"><span class="what">iOS Development Course</span> <span class="where">HTU University</span> <span class="yr">2022</span></li>
+        <li class="reveal" style="--d:240ms"><span class="what">English Course</span> <span class="where">HTU University</span> <span class="yr">2022</span></li>
+        <li class="reveal" style="--d:300ms"><span class="what">Soft Skills Course</span> <span class="where">HTU University</span> <span class="yr">2022</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <p class="label reveal"><i>05</i> Contact</p>
+      <h2 class="reveal" style="--d:60ms">Let's build something</h2>
+      <p class="sub reveal" style="--d:120ms">Available for WordPress plugin work, business solutions, technical SEO and mobile builds.</p>
+      <a class="cta reveal" style="--d:200ms" href="mailto:freihat120@gmail.com">
+        <span>Start a conversation</span><span>→</span>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;flex-wrap:wrap;gap:10px 24px;width:100%">
+    <span>Mohammad Freihat</span>
+    <span>Al Jandawil, Amman, Jordan</span>
+    <span style="margin-left:auto">© <span id="yr"></span></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var small  = matchMedia('(max-width:700px)').matches;
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* ---------- preloader ---------- */
+  var boot = document.getElementById('boot');
+  var bars = boot.querySelector('.boot-bars');
+  var bootn = document.getElementById('bootn');
+  var TOTAL = 36;
+  for (var i = 0; i < TOTAL; i++) bars.appendChild(document.createElement('i'));
+  var barEls = bars.querySelectorAll('i');
+
+  function launch(){
+    boot.classList.add('done');
+    document.body.classList.add('ready');
+  }
+
+  if (reduce){
+    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+    document.body.classList.add('ready');
+  } else {
+    /* Time-based, not tick-based: a backgrounded tab throttles timers, so counting
+       ticks can strand the loader on screen. Elapsed time self-corrects on return,
+       and the fallback below guarantees the page opens no matter what. */
+    var t0 = performance.now(), DUR = 1250, shown = -1, done = false;
+    var loaded = document.readyState === 'complete';
+    addEventListener('load', function(){ loaded = true; });
+
+    var heights = [];
+    for (var k = 0; k < TOTAL; k++) heights.push(8 + (Math.random() * 24 | 0));
+
+    function bootFrame(){
+      if (done) return;
+      var e = Math.min((performance.now() - t0) / DUR, 1);
+      var n = Math.round(e * TOTAL);
+      if (n !== shown){
+        shown = n;
+        bootn.textContent = n;
+        for (var j = 0; j < n; j++){
+          var b = barEls[j];
+          if (b && !b.classList.contains('on')){
+            b.classList.add('on');
+            b.style.height = heights[j] + 'px';
+          }
+        }
+      }
+      if (e >= 1 && loaded){ done = true; return setTimeout(launch, 200); }
+      requestAnimationFrame(bootFrame);
+    }
+    requestAnimationFrame(bootFrame);
+
+    // Hard safety net — never trap the visitor behind the loader.
+    setTimeout(function(){ if (!done){ done = true; launch(); } }, 5000);
+  }
+
+  /* ---------- particle field ---------- */
+  var cv = document.getElementById('field'), ctx, parts = [], W = 0, H = 0, dpr = 1, raf = 0;
+
+  function initField(){
+    if (reduce) return;
+    ctx = cv.getContext('2d');
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    sizeField();
+    var count = small ? 42 : 110;
+    parts = [];
+    for (var i = 0; i < count; i++){
+      parts.push({
+        x: Math.random(), y: Math.random(),
+        r: Math.random() * (small ? 1.4 : 2.1) + .35,
+        vy: (Math.random() * .00016 + .00004),
+        vx: (Math.random() - .5) * .00008,
+        a: Math.random() * .5 + .12,
+        hue: Math.random() < .22 ? 1 : 0,   // a few warm/yellow motes like the reference
+        z: Math.random() * .7 + .3
+      });
+    }
+    loop();
+  }
+
+  function sizeField(){
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  var scrollShift = 0;
+  function loop(){
+    raf = requestAnimationFrame(loop);
+    if (document.hidden) return;
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < parts.length; i++){
+      var p = parts[i];
+      p.y -= p.vy; p.x += p.vx;
+      if (p.y < -.05) { p.y = 1.05; p.x = Math.random(); }
+      if (p.x < -.05) p.x = 1.05; else if (p.x > 1.05) p.x = -.05;
+
+      var py = (p.y * H) + scrollShift * p.z * 90;   // parallax with scroll
+      if (py < -20 || py > H + 20) continue;
+      ctx.beginPath();
+      ctx.arc(p.x * W, py, p.r, 0, 6.2832);
+      ctx.fillStyle = p.hue
+        ? 'rgba(196,190,120,' + (p.a * .8).toFixed(3) + ')'
+        : 'rgba(200,232,240,' + p.a.toFixed(3) + ')';
+      ctx.fill();
+    }
+  }
+
+  if (!reduce) initField();
+
+  /* ---------- reveals ---------- */
+  if (!reduce){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin:'0px 0px -18% 0px', threshold:.01 });
+    document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+  }
+
+  /* ---------- scroll-driven scene ---------- */
+  var nav = document.querySelector('.nav');
+  var ring = document.getElementById('ring');
+  var timeline = document.querySelector('.timeline');
+  var jobs = [].slice.call(document.querySelectorAll('.job'));
+  var cache = null, ticking = false;
+
+  function measure(){
+    var y = scrollY;
+    cache = { vh: innerHeight, doc: document.body.scrollHeight };
+    if (timeline){
+      var r = timeline.getBoundingClientRect();
+      cache.tlTop = r.top + y;
+      cache.tlH = r.height;
+      cache.jobs = jobs.map(function(j){
+        return { el: j, mid: j.getBoundingClientRect().top + y + 12 };
+      });
+    }
+  }
+
+  function frame(){
+    ticking = false;
+    var y = scrollY, vh = cache ? cache.vh : innerHeight;
+
+    nav.classList.toggle('glow', y > 60);
+    scrollShift = -y / Math.max(vh, 1) * .5;
+
+    // signature: the monogram turns edge-on as the hero leaves
+    if (ring && !reduce){
+      var hp = Math.min(y / vh, 1);
+      ring.style.setProperty('--spin', (hp * 110).toFixed(2) + 'deg');
+      ring.parentNode.style.opacity = (1 - hp * .85).toFixed(3);
+    }
+
+    if (cache && cache.tlTop != null){
+      var start = cache.tlTop - vh * .75;
+      var end   = cache.tlTop + cache.tlH - vh * .55;
+      var p = (y - start) / Math.max(end - start, 1);
+      p = p < 0 ? 0 : p > 1 ? 1 : p;
+      timeline.style.setProperty('--progress', p.toFixed(4));
+      var head = cache.tlTop + p * cache.tlH;
+      cache.jobs.forEach(function(j){ j.el.classList.toggle('lit', head >= j.mid); });
+    }
+  }
+
+  function onScroll(){ if (!ticking){ ticking = true; requestAnimationFrame(frame); } }
+
+  function onResize(){
+    small = matchMedia('(max-width:700px)').matches;
+    if (!reduce && ctx) sizeField();
+    measure(); onScroll();
+  }
+
+  measure(); frame();
+  addEventListener('scroll', onScroll, { passive:true });
+  addEventListener('resize', onResize);
+  addEventListener('orientationchange', function(){ setTimeout(onResize, 160); });
+  addEventListener('load', function(){ measure(); onScroll(); });
+})();
+</script>
+
+<script>
+/* ---------- Arabic (RTL) translation layer ---------- */
+(function(){
+  var AR = {
+    role: 'عمّان، الأردن — متاح للعمل',
+    name: 'محمد فريحات',
+    lede: 'مطوّر ووردبريس ومهندس برمجيات. أكثر من سنتين في بناء الإضافات والقوالب المخصّصة والمواقع المهيّأة لمحركات البحث — بما في ذلك مواقع ثنائية اللغة عربي / إنجليزي (RTL و LTR) — عبر دورة التسليم الكاملة، من ملفات التصميم إلى الواجهة الخلفية PHP / MySQL والأمان والأداء وتحسين محركات البحث التقني.',
+    scroll: 'مرّر',
+    nav: ['أعمالي', 'الخبرة', 'تواصل'],
+    email: 'البريد',
+    labels: ['<i>01</i> القدرات','<i>02</i> أعمال مختارة','<i>03</i> الخبرة','<i>04</i> الخلفية العلمية','<i>05</i> تواصل'],
+    h2: ['ما أبني به','إضافات ووردبريس','مسيرة من الإنجاز','التعليم والشهادات','لنبنِ شيئًا معًا'],
+    sub: [
+      'إضافات مخصّصة مبنية من الصفر — بنية قائمة على الكلاسات، جداول قواعد بيانات مخصّصة، شاشات إعدادات في لوحة التحكم، وعرض في الواجهة الأمامية.',
+      'متاح لأعمال إضافات ووردبريس، وحلول الأعمال، والسيو التقني، وتطبيقات الجوال.'
+    ],
+    skillH3: [null,'الواجهة الأمامية','الواجهة الخلفية','الأداء وتحسين محركات البحث','الأدوات وسير العمل','ضمان الجودة والاختبار','تطبيقات الجوال'],
+    skillP: [
+      'تطوير الإضافات والقوالب، الـ hooks والـ filters، واجهات برمجة الإضافات / القوالب، ACF، أنواع المنشورات والحقول المخصّصة، بلوكات Gutenberg مخصّصة، Elementor، WooCommerce، WPML (ثنائي اللغة عربي / إنجليزي، RTL و LTR)، REST API و AJAX.',
+      'HTML5، CSS3 / SCSS، JavaScript، jQuery، التصميم المتجاوب، وبناء دقيق مطابق للبكسل من ملفات Figma / XD.',
+      'PHP (OOP)، MySQL، تصميم قواعد بيانات مخصّصة، وأمان ووردبريس — nonces، فحص الصلاحيات، التنقية والـ escaping، الاستعلامات المُجهّزة، Wordfence.',
+      'Core Web Vitals، التخزين المؤقت والضغط (LiteSpeed)، السيو التقني وداخل الصفحة، Yoast، الـ schema، خرائط XML، وإدارة التحويلات.',
+      'Git / GitHub، Joomla، التخطيط الشبكي بـ Balsamiq، النمذجة، والتعاون عن بُعد.',
+      'اختبار يدوي، صندوق أسود ورمادي، اختبار تكامل، ضمان جودة للعربية / RTL، وترحيل البيانات.',
+      'Swift (iOS أصلي)، React Native، Firebase، وتكامل خرائط Google.'
+    ],
+    projP: [
+      'نموذج حجز / عرض سعر متعدّد الخطوات مع فئات خدمات وباقات وإضافات وفترات تسعير. لوحة تحكم بتبويبات، وواجهة أمامية بـ Shadow DOM لا يمكن للقوالب أن تكسرها، وإعادة تحقّق كاملة من الأسعار في الخادم — لا يُوثَق أبدًا بالمجاميع القادمة من المتصفّح.',
+      'يسجّل نوع منشور «عضو فريق» بحقول ملف غنية، ويعرض الأعضاء في الواجهة كشبكة أو سلايدر بثمانية أنماط بطاقات قابلة للاختيار وسلوك نقر قابل للتهيئة.',
+      'سلايدر بانر يعرض صورًا منفصلة للحاسوب والجوال لكل شريحة، مع مجموعات نصية متبدّلة بتوقيت مستقل لكل مجموعة. يتضمّن كلاسات أمان وقاعدة بيانات وتفعيل خاصة به.',
+      'نماذج هواتف ببطاقات تنقلب كبطاقات أسعار — كل باقة تنقلب من وجه السعر إلى فيديو ملء الشاشة، مع زر حجز، وتبويبات أسعار بنسب تعديل، ودعم RTL، وأدوات تشغيل للجوال.',
+      'عرض أسعار بأسلوب Reels / TikTok مبني حول نموذج هاتف، مع تجربة ريلز عند التمرير ودعوة لإجراء الحجز.'
+    ],
+    repo: 'عرض المصدر',
+    jobH3: ['مطوّر ووردبريس','مطوّر مستقل','مطوّر iOS — برنامج تطوير المهارات','ضمان الجودة','مطوّر ووردبريس وجوملا'],
+    jobOrg: [null,'Palecoin App · عميل أمريكي','جامعة HTU',null,null],
+    jobLi: [
+      'تطوير وصيانة إضافات ووردبريس وحلول أعمال مخصّصة لقطاعات عملاء متنوّعة.',
+      'امتلاك التسليم عبر كامل الحزمة — تطوير الواجهتين الأمامية والخلفية وصولًا إلى السيو التقني وأداء الموقع.',
+      'بناء مواقع متجاوبة ثنائية اللغة عربي / إنجليزي (RTL و LTR) من ملفات التصميم باستخدام Elementor وبلوكات Gutenberg مخصّصة و ACF.',
+      'التعامل مع أعمال الأداء والأمان — التخزين المؤقت، والضغط، وCore Web Vitals، والتحصين — إلى جانب السيو داخل الصفحة، والـ schema، وإصلاحات خرائط الموقع.',
+      'بناء وتسليم متجر WooCommerce، شاملًا بناء الواجهة الأمامية وصفحات المنتجات وتهيئة المتجر.',
+      'ضمن فريق تطوير يبني تطبيق تداول عملات رقمية.',
+      'تصميم وتطوير قسم التداول في التطبيق باستخدام React Native.',
+      'بناء تطبيق iOS كامل من الصفر خلال دورة مكثّفة مدّتها 3 أشهر — التسجيل، ورحلة تسجيل الدخول، والتنقّل الكامل في التطبيق.',
+      'تسليم الواجهتين الأمامية والخلفية باستخدام Swift، مع Balsamiq لتصميم الواجهات.',
+      'دمج التطبيق مع Firebase وخرائط Google. حاز على جائزة <strong>أفضل تصميم مشروع</strong> في الدورة.',
+      'التأكّد من اختبار جميع المتطلبات وعملها بشكل صحيح وفق المواصفات المقدّمة.',
+      'إجراء اختبارات يدوية وصندوق أسود ورمادي واختبار تكامل، إضافةً إلى ترحيل البيانات بأساليب متعدّدة.',
+      'العمل ضمن فريق صغير، والمشاركة على مستويات متعدّدة في جميع المشاريع.',
+      'اكتساب رؤية واسعة لمنهجية مشاريع تقنية المعلومات أثناء تسليم مشاريع ووردبريس وحلول الأعمال.'
+    ],
+    eduWhat: ['بكالوريوس هندسة البرمجيات','دورة تطوير iOS','دورة اللغة الإنجليزية','دورة المهارات الناعمة'],
+    eduWhere: ['جامعة WISE','جامعة HTU','جامعة HTU','جامعة HTU'],
+    cta: 'لنبدأ محادثة',
+    footer: ['محمد فريحات','الجندويل، عمّان، الأردن']
+  };
+
+  // [selector, value] — value is a string (first node) or array (by index; null/undefined skips)
+  var MAP = [
+    ['.role > span', AR.role],
+    ['.hero h1 .rise > span', AR.name],
+    ['.lede > span', AR.lede],
+    ['.scroll-hint', AR.scroll],
+    ['.nav a', AR.nav],
+    ['.meta a', [AR.email]],
+    ['.label', AR.labels],
+    ['section h2', AR.h2],
+    ['.sub', AR.sub],
+    ['.skill h3', AR.skillH3],
+    ['.skill p', AR.skillP],
+    ['.proj p', AR.projP],
+    ['.repo span', AR.repo],
+    ['.job h3', AR.jobH3],
+    ['.job .org', AR.jobOrg],
+    ['.job li', AR.jobLi],
+    ['.edu .what', AR.eduWhat],
+    ['.edu .where', AR.eduWhere],
+    ['.cta span', [AR.cta]],
+    ['footer .wrap span', AR.footer]
+  ];
+
+  var store = new Map();   // node -> original English innerHTML
+  function nodes(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+  function apply(node, val){
+    if (val == null) return;
+    if (!store.has(node)) store.set(node, node.innerHTML);
+    node.innerHTML = val;
+  }
+  function restore(){ store.forEach(function(en, node){ node.innerHTML = en; }); }
+
+  var html = document.documentElement;
+  var btn = document.getElementById('lang');
+  var cur = 'en';
+
+  function setLang(lang){
+    if (lang === 'ar'){
+      MAP.forEach(function(pair){
+        var ns = nodes(pair[0]), v = pair[1];
+        if (Array.isArray(v)) ns.forEach(function(n,i){ apply(n, v[i]); });
+        else if (ns[0]) apply(ns[0], v);
+      });
+      html.setAttribute('lang','ar');
+      html.setAttribute('dir','rtl');
+      btn.textContent = 'EN';
+      btn.setAttribute('aria-label','Switch to English');
+    } else {
+      restore();
+      html.setAttribute('lang','en');
+      html.setAttribute('dir','ltr');
+      btn.textContent = 'ع';
+      btn.setAttribute('aria-label','التبديل إلى العربية');
+    }
+    cur = lang;
+    try { localStorage.setItem('portfolio-lang', lang); } catch(e){}
+    // recalculate timeline/particle geometry after layout shift
+    dispatchEvent(new Event('resize'));
+  }
+
+  btn.addEventListener('click', function(){ setLang(cur === 'ar' ? 'en' : 'ar'); });
+
+  var saved;
+  try { saved = localStorage.getItem('portfolio-lang'); } catch(e){}
+  if (saved === 'ar') setLang('ar');
+})();
+</script>
+</body>
+</html>
