@@ -6,6 +6,10 @@
 <title>Mohammad Freihat — WordPress Developer &amp; SEO Specialist</title>
 <meta name="description" content="Software engineer and WordPress developer with 2+ years building custom plugins, business solutions and SEO-optimized websites. Amman, Jordan.">
 <meta name="theme-color" content="#000000">
+<noscript><style>
+#boot{display:none}
+.nav,.reveal,.rise > span{opacity:1!important;transform:none!important}
+</style></noscript>
 <style>
 :root{
   --void:#000;
@@ -330,6 +334,11 @@ html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:normal;l
 [dir="rtl"] .skill p,[dir="rtl"] .proj p,[dir="rtl"] .job li,
 [dir="rtl"] .lede,[dir="rtl"] .sub{line-height:1.9}
 
+/* ---------- failsafe: main script never ran / crashed ---------- */
+.pf-fallback #boot{display:none}
+.pf-fallback .nav,.pf-fallback .reveal,.pf-fallback .rise > span{
+  opacity:1!important;transform:none!important;transition:none!important}
+
 /* ---------- reduced motion: static, fully readable ---------- */
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
@@ -345,6 +354,14 @@ html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:normal;l
 </style>
 </head>
 <body>
+
+<script>
+/* Independent failsafe — its own script block, so it still runs if the main
+   script below has a syntax error or never executes (odd browsers, in-app
+   webviews). If the main script hasn't flagged itself OK by 4.5s, drop the
+   loader and show all content. */
+setTimeout(function(){ if (!window.__pfOk) document.documentElement.className += ' pf-fallback'; }, 4500);
+</script>
 
 <div id="boot" role="status" aria-label="Loading">
   <div class="boot-inner">
@@ -614,8 +631,25 @@ html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:normal;l
 
 <script>
 (function(){
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var small  = matchMedia('(max-width:700px)').matches;
+  /* FIRST statement on purpose: arm the hard safety net before anything below
+     can throw, so the loader can never trap a visitor (odd/old browsers,
+     in-app webviews, a missing API). Dependency-free. */
+  setTimeout(function(){
+    var b = document.getElementById('boot');
+    if (b && (' ' + b.className + ' ').indexOf(' done ') < 0){
+      b.className += ' done';
+      document.body.className += ' ready';
+    }
+    window.__pfOk = true;
+  }, 3000);
+
+  // Older / unusual browsers: keep going without rAF and NodeList.forEach.
+  window.requestAnimationFrame = window.requestAnimationFrame || function(cb){ return setTimeout(function(){ cb(Date.now()); }, 16); };
+  if (window.NodeList && !NodeList.prototype.forEach) NodeList.prototype.forEach = Array.prototype.forEach;
+
+  var mq = function(q){ try { return matchMedia(q).matches; } catch(e){ return false; } };
+  var reduce = mq('(prefers-reduced-motion: reduce)');
+  var small  = mq('(max-width:700px)');
   document.getElementById('yr').textContent = new Date().getFullYear();
 
   /* ---------- preloader ---------- */
@@ -627,8 +661,9 @@ html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:normal;l
   var barEls = bars.querySelectorAll('i');
 
   function launch(){
-    boot.classList.add('done');
-    document.body.classList.add('ready');
+    boot.className += ' done';
+    document.body.className += ' ready';
+    window.__pfOk = true;
     try { sessionStorage.setItem('boot-seen', '1'); } catch(e){}
   }
 
@@ -641,38 +676,34 @@ html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:normal;l
     document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
     document.body.classList.add('ready');
   } else {
-    /* Time-based, not tick-based: a backgrounded tab throttles timers, so counting
-       ticks can strand the loader on screen. Elapsed time self-corrects on return,
-       and the fallback below guarantees the page opens no matter what. */
-    var t0 = performance.now(), DUR = seenBoot ? 250 : 1250, shown = -1, done = false;
-    var loaded = document.readyState === 'complete';
-    addEventListener('load', function(){ loaded = true; });
+    /* Timer-driven and time-based — deliberately NOT requestAnimationFrame and
+       NOT waiting on the load event (the page has no external assets). Elapsed
+       time self-corrects if timers are throttled, and the safety net armed at
+       the top of this script guarantees the page opens regardless. */
+    var t0 = Date.now(), DUR = seenBoot ? 250 : 1250, shown = -1, done = false;
 
     var heights = [];
     for (var k = 0; k < TOTAL; k++) heights.push(8 + (Math.random() * 24 | 0));
 
-    function bootFrame(){
+    function bootStep(){
       if (done) return;
-      var e = Math.min((performance.now() - t0) / DUR, 1);
+      var e = Math.min((Date.now() - t0) / DUR, 1);
       var n = Math.round(e * TOTAL);
       if (n !== shown){
         shown = n;
         bootn.textContent = n;
         for (var j = 0; j < n; j++){
           var b = barEls[j];
-          if (b && !b.classList.contains('on')){
-            b.classList.add('on');
+          if (b && b.className.indexOf('on') < 0){
+            b.className = 'on';
             b.style.height = heights[j] + 'px';
           }
         }
       }
-      if (e >= 1 && loaded){ done = true; return setTimeout(launch, 200); }
-      requestAnimationFrame(bootFrame);
+      if (e >= 1){ done = true; return setTimeout(launch, 200); }
+      setTimeout(bootStep, 33);
     }
-    requestAnimationFrame(bootFrame);
-
-    // Hard safety net — never trap the visitor behind the loader.
-    setTimeout(function(){ if (!done){ done = true; launch(); } }, 5000);
+    bootStep();
   }
 
   /* ---------- particle field ---------- */
@@ -736,7 +767,10 @@ html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:normal;l
   if (!reduce) initField();
 
   /* ---------- reveals ---------- */
-  if (!reduce){
+  if (!reduce && !('IntersectionObserver' in window)){
+    // no observer support: show everything rather than leave it invisible
+    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+  } else if (!reduce){
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(e){
         if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
