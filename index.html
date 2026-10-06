@@ -35,7 +35,9 @@ h1,h2,h3{margin:0;line-height:1.1;font-weight:600;letter-spacing:-.03em}
 
 /* ambient corner glows */
 .aura{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.85}
-.aura::before,.aura::after{content:"";position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(60px)}
+/* no filter:blur here — the gradients already feather to transparent, and a
+   60px blur on two huge fixed layers is costly on mid-range phones */
+.aura::before,.aura::after{content:"";position:absolute;width:70vmax;height:70vmax;border-radius:50%}
 .aura::before{top:-32vmax;left:-26vmax;background:radial-gradient(circle,rgba(79,214,200,.16),transparent 62%)}
 .aura::after{bottom:-38vmax;right:-30vmax;background:radial-gradient(circle,rgba(59,108,255,.13),transparent 62%)}
 
@@ -65,7 +67,7 @@ main{position:relative;z-index:2}
   padding:11px 22px;border-radius:999px;
   border:1px solid var(--line);
   background:rgba(10,14,16,.55);
-  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   font:500 11px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
   opacity:0;transform:translateY(-10px);
   transition:opacity .8s var(--ease) .3s,transform .8s var(--ease) .3s,box-shadow .4s var(--ease);
@@ -76,9 +78,27 @@ main{position:relative;z-index:2}
 .nav a:hover,.nav a:focus-visible{color:var(--ink)}
 .nav .rule{width:34px;height:1px;background:var(--line)}
 :focus-visible{outline:1px solid var(--teal);outline-offset:4px;border-radius:2px}
+
+/* Bigger tap targets without changing the layout: an invisible 44px-tall hit
+   area around each small link/button. */
+.nav a,.langbtn,.meta a,.repo{position:relative}
+.nav a::after,.langbtn::after,.meta a::after,.repo::after{
+  content:"";position:absolute;inset:-17px -5px;
+}
+.meta a::after,.repo::after{inset:-14px -8px}
+/* the toggle is a single narrow glyph — give it a wider hit area; 12px stays
+   inside the nav's smallest item gap (18px at <=360px) so nothing overlaps */
+.langbtn::after{inset:-17px -12px}
+
 @media (max-width:700px){
-  .nav{top:16px;right:16px;left:16px;justify-content:center;gap:14px;padding:10px 16px}
-  .nav .rule{width:20px}
+  /* four items + dividers need ~370px at desktop spacing; tighten so the pill
+     holds them on 360px phones */
+  .nav{top:16px;right:16px;left:16px;justify-content:center;gap:10px;padding:10px 16px;letter-spacing:.12em}
+  .nav .rule{width:12px}
+}
+@media (max-width:360px){
+  .nav{gap:18px;padding:10px 14px}
+  .nav .rule{display:none}
 }
 
 /* ---------- hero ---------- */
@@ -142,7 +162,7 @@ main{position:relative;z-index:2}
 .meta a:hover{color:var(--ink);border-bottom-color:var(--teal)}
 .scroll-hint{
   position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
-  font:500 10px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--dimmer);
+  font:500 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--dimmer);
 }
 .scroll-hint::after{
   content:"";display:block;width:1px;height:34px;margin:12px auto 0;
@@ -150,7 +170,10 @@ main{position:relative;z-index:2}
 }
 
 /* hero line rise */
+/* padding + equal negative margin: the mask no longer shaves descenders
+   (Arabic especially) but the layout is unchanged */
 .rise{display:block;overflow:hidden}
+h1 .rise{padding:.16em 0;margin:-.16em 0}
 .rise > span{display:block;transform:translateY(110%);opacity:0}
 .ready .rise > span{
   transform:none;opacity:1;
@@ -163,7 +186,7 @@ main{position:relative;z-index:2}
 section{padding:120px 0;position:relative}
 section + section{border-top:1px solid var(--line)}
 .label{
-  font:500 10px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;
+  font:500 11px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;
   color:var(--teal);margin:0 0 18px;display:flex;align-items:center;gap:12px;
 }
 .label i{font-style:normal;color:var(--dimmer)}
@@ -172,35 +195,35 @@ section h2{font-size:clamp(26px,4.4vw,44px);margin-bottom:8px}
 
 /* skills */
 .skills{display:grid;gap:1px;margin-top:56px;background:var(--line);
-  border:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  border:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
 .skill{background:#050708;padding:30px 26px;transition:background-color .4s var(--ease)}
 .skill:hover{background:#0a1013}
-.skill .n{font:500 10px/1 var(--mono);letter-spacing:.2em;color:var(--dimmer);display:block;margin-bottom:16px}
+.skill .n{font:500 11px/1 var(--mono);letter-spacing:.2em;color:var(--dimmer);display:block;margin-bottom:16px}
 .skill h3{font-size:15px;letter-spacing:-.01em;margin-bottom:12px}
-.skill p{margin:0;font-size:14px;color:var(--dim);line-height:1.7}
+.skill p{margin:0;font-size:15px;color:var(--dim);line-height:1.7}
 
 /* work */
 .projects{display:grid;gap:1px;margin-top:56px;background:var(--line);
-  border:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  border:1px solid var(--line);grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
 .proj{background:#050708;padding:34px 30px;display:flex;flex-direction:column;
   transition:background-color .4s var(--ease)}
 .proj:hover{background:#0a1013}
 .proj .head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
 .proj h3{font-size:18px}
-.proj .ver{font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--dimmer);
+.proj .ver{font:500 11px/1 var(--mono);letter-spacing:.14em;color:var(--dimmer);
   margin-left:auto;white-space:nowrap}
-.proj p{margin:0 0 20px;font-size:14px;color:var(--dim);line-height:1.7;flex:1}
+.proj p{margin:0 0 20px;font-size:15px;color:var(--dim);line-height:1.7;flex:1}
 .tags{display:flex;flex-wrap:wrap;gap:7px}
-.tags span{font:500 9px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+.tags span{font:500 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
   color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:6px 11px}
 .repo{display:inline-flex;align-items:center;gap:8px;margin-top:20px;
-  font:500 10px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;
+  font:500 11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;
   color:var(--dim);text-decoration:none;padding-bottom:6px;
   border-bottom:1px solid var(--line);align-self:flex-start;
   transition:color .25s var(--ease),border-color .25s var(--ease)}
 .repo:hover,.repo:focus-visible{color:var(--teal);border-bottom-color:var(--teal)}
 .repo svg{width:13px;height:13px;fill:currentColor;flex:none}
-.private{margin-top:20px;font:500 10px/1 var(--mono);letter-spacing:.18em;
+.private{margin-top:20px;font:500 11px/1 var(--mono);letter-spacing:.18em;
   text-transform:uppercase;color:var(--dimmer);align-self:flex-start}
 .note{margin-top:28px;font-size:13px;color:var(--dimmer);max-width:60ch}
 
@@ -223,8 +246,8 @@ section h2{font-size:clamp(26px,4.4vw,44px);margin-bottom:8px}
 .job.lit::before{border-color:var(--teal);background:var(--teal);box-shadow:0 0 14px rgba(79,214,200,.8)}
 .job .top{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
 .job h3{font-size:19px}
-.job .org{color:var(--cyan);font-size:14px;font-weight:500}
-.job .when{margin-left:auto;font:500 10px/1 var(--mono);letter-spacing:.14em;
+.job .org{color:var(--cyan);font-size:15px;font-weight:500}
+.job .when{margin-left:auto;font:500 11px/1 var(--mono);letter-spacing:.14em;
   text-transform:uppercase;color:var(--dimmer);white-space:nowrap}
 .job ul{margin:16px 0 0;padding-left:18px;color:var(--dim);font-size:15px}
 .job li{margin-bottom:8px}
@@ -238,8 +261,8 @@ section h2{font-size:clamp(26px,4.4vw,44px);margin-bottom:8px}
   padding:22px 0;border-top:1px solid var(--line)}
 .edu li:last-child{border-bottom:1px solid var(--line)}
 .edu .what{font-weight:500}
-.edu .where{color:var(--dim);font-size:14px}
-.edu .yr{margin-left:auto;font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--dimmer)}
+.edu .where{color:var(--dim);font-size:15px}
+.edu .yr{margin-left:auto;font:500 11px/1 var(--mono);letter-spacing:.14em;color:var(--dimmer)}
 
 /* contact */
 .cta{
@@ -252,7 +275,7 @@ section h2{font-size:clamp(26px,4.4vw,44px);margin-bottom:8px}
 .cta:hover{border-color:var(--teal);box-shadow:0 0 34px rgba(79,214,200,.28);transform:translateY(-2px)}
 .cta span:last-child{color:var(--teal)}
 footer{padding:60px 0 70px;border-top:1px solid var(--line);
-  font:500 10px/1.8 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dimmer);
+  font:500 11px/1.8 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dimmer);
   display:flex;flex-wrap:wrap;gap:10px 24px}
 
 /* reveals */
@@ -268,6 +291,9 @@ footer{padding:60px 0 70px;border-top:1px solid var(--line);
   .ring::after{inset:19px}
   .mono-mark{font-size:38px}
   .tails{display:none}
+  /* hero contact links: row gap wide enough that 44px hit areas don't overlap
+     (declared after the base .meta.rise rule so it wins at equal specificity) */
+  .meta.rise > span{gap:28px 22px}
   .hero{padding:96px 0 150px}
   .scroll-hint{bottom:24px}
   .scroll-hint::after{height:24px;margin-top:8px}
@@ -290,7 +316,7 @@ html[lang="ar"] .proj p,html[lang="ar"] .job li,html[lang="ar"] h1,
 html[lang="ar"] h2,html[lang="ar"] h3{
   font-family:"Segoe UI","Tahoma","Noto Sans Arabic","Dubai",var(--sans);
 }
-html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:normal}
+html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:normal;line-height:1.3}
 [dir="rtl"] .timeline{padding-left:0;padding-right:38px}
 [dir="rtl"] .timeline::before,[dir="rtl"] .timeline::after{left:auto;right:8px}
 [dir="rtl"] .job::before{left:auto;right:-34px}
@@ -298,6 +324,9 @@ html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:normal}
 [dir="rtl"] .edu .yr{margin-left:0;margin-right:auto}
 [dir="rtl"] footer .wrap span[style]{margin-left:0!important;margin-right:auto}
 [dir="rtl"] .cta span:last-child{display:inline-block;transform:scaleX(-1)}
+/* English-only chips/versions stay LTR: otherwise the bidi algorithm moves a
+   trailing "+" or "." ("PHP 8+" rendered as "+PHP 8") */
+[dir="rtl"] .tags span,[dir="rtl"] .ver{direction:ltr;unicode-bidi:isolate}
 [dir="rtl"] .skill p,[dir="rtl"] .proj p,[dir="rtl"] .job li,
 [dir="rtl"] .lede,[dir="rtl"] .sub{line-height:1.9}
 
@@ -600,7 +629,13 @@ html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:normal}
   function launch(){
     boot.classList.add('done');
     document.body.classList.add('ready');
+    try { sessionStorage.setItem('boot-seen', '1'); } catch(e){}
   }
+
+  // Full preloader on the first visit of a session only; repeat loads (refresh,
+  // coming back from another page) get a short one — matters on mobile data.
+  var seenBoot = false;
+  try { seenBoot = sessionStorage.getItem('boot-seen') === '1'; } catch(e){}
 
   if (reduce){
     document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
@@ -609,7 +644,7 @@ html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:normal}
     /* Time-based, not tick-based: a backgrounded tab throttles timers, so counting
        ticks can strand the loader on screen. Elapsed time self-corrects on return,
        and the fallback below guarantees the page opens no matter what. */
-    var t0 = performance.now(), DUR = 1250, shown = -1, done = false;
+    var t0 = performance.now(), DUR = seenBoot ? 250 : 1250, shown = -1, done = false;
     var loaded = document.readyState === 'complete';
     addEventListener('load', function(){ loaded = true; });
 
@@ -661,7 +696,7 @@ html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:normal}
         z: Math.random() * .7 + .3
       });
     }
-    loop();
+    loop(performance.now());
   }
 
   function sizeField(){
@@ -671,14 +706,19 @@ html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3{letter-spacing:normal}
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  var scrollShift = 0;
-  function loop(){
+  var scrollShift = 0, lastT = 0;
+  function loop(t){
     raf = requestAnimationFrame(loop);
-    if (document.hidden) return;
+    if (document.hidden) { lastT = 0; return; }
+    // Phones: cap at ~30fps (halves canvas work and battery). Motion is scaled by
+    // elapsed time, so particle speed is the same at any frame rate.
+    var dt = lastT ? Math.min((t - lastT) / 16.667, 4) : 1;
+    if (small && lastT && (t - lastT) < 30) return;
+    lastT = t;
     ctx.clearRect(0, 0, W, H);
     for (var i = 0; i < parts.length; i++){
       var p = parts[i];
-      p.y -= p.vy; p.x += p.vx;
+      p.y -= p.vy * dt; p.x += p.vx * dt;
       if (p.y < -.05) { p.y = 1.05; p.x = Math.random(); }
       if (p.x < -.05) p.x = 1.05; else if (p.x > 1.05) p.x = -.05;
 
