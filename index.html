@@ -212,6 +212,18 @@ section h2{font-size:clamp(26px,4.4vw,44px);margin-bottom:8px}
 .proj{background:#050708;padding:34px 30px;display:flex;flex-direction:column;
   transition:background-color .4s var(--ease)}
 .proj:hover{background:#0a1013}
+/* Explicit 1 / 2 / 3 columns (not auto-fit) so a last card can fill its row.
+   9 cards: 3 columns divide evenly; at 2 columns the odd last card spans both.
+   Revisit if the card count changes. */
+.projects{grid-template-columns:1fr}
+@media (min-width:700px){
+  .projects{grid-template-columns:repeat(2,1fr)}
+  .projects .proj:last-child:nth-child(odd){grid-column:1 / -1}
+}
+@media (min-width:1018px){
+  .projects{grid-template-columns:repeat(3,1fr)}
+  .projects .proj:last-child:nth-child(odd){grid-column:auto}
+}
 .proj .head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
 .proj h3{font-size:18px}
 .proj .ver{font:500 11px/1 var(--mono);letter-spacing:.14em;color:var(--dimmer);
@@ -517,6 +529,46 @@ setTimeout(function(){ if (!window.__pfOk) document.documentElement.className +=
           <p>Reels/TikTok-style pricing showcase built around a phone mockup, with a hover reel experience and booking call-to-action.</p>
           <div class="tags"><span>Front-end</span><span>Motion</span><span>CTA</span></div>
           <a class="repo" href="https://github.com/freihat1993/social-media-pricing-showcase" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>View source</span></a>
+        </article>
+
+        <article class="proj reveal" style="--d:540ms">
+          <div class="head">
+            <h3>Optimized Images</h3>
+            <span class="ver">v1.0.1</span>
+          </div>
+          <p>Imagify-style image optimization — auto-optimize on upload, a resumable bulk run for the whole library, WebP conversion with a &lt;picture&gt; fallback, and one-click backup and restore. Compresses locally with GD / Imagick or through the TinyPNG cloud API.</p>
+          <div class="tags"><span>GD / Imagick</span><span>WebP</span><span>TinyPNG</span></div>
+          <a class="repo" href="https://github.com/freihat1993/optimized-images" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>View source</span></a>
+        </article>
+
+        <article class="proj reveal" style="--d:600ms">
+          <div class="head">
+            <h3>Neon Action Button</h3>
+            <span class="ver">v1.17.1</span>
+          </div>
+          <p>Animated neon call-to-action buttons, each with its own shortcode and a configurable action — open a popup form, a URL, start a phone call, or send an email — all managed from one admin screen.</p>
+          <div class="tags"><span>Shortcodes</span><span>Popup forms</span><span>Animation</span></div>
+          <a class="repo" href="https://github.com/freihat1993/neon-action-button" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>View source</span></a>
+        </article>
+
+        <article class="proj reveal" style="--d:660ms">
+          <div class="head">
+            <h3>Agint Pricing Cards</h3>
+            <span class="ver">v1.0.0</span>
+          </div>
+          <p>Responsive pricing cards with a visual admin manager — add, edit and reorder plans, toggle an icon per card, add a description above the feature list and a Popular badge — in grid or carousel layouts. Rendered anywhere with a shortcode.</p>
+          <div class="tags"><span>Admin manager</span><span>Shortcode</span><span>Responsive</span></div>
+          <a class="repo" href="https://github.com/freihat1993/agint-pricing-cards" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>View source</span></a>
+        </article>
+
+        <article class="proj reveal" style="--d:720ms">
+          <div class="head">
+            <h3>Custom Posts Pro</h3>
+            <span class="ver">v1.0.2</span>
+          </div>
+          <p>Upload a Word file or write a post, and it's shown in the design for its type — Insight, Research, Blog, Case Study or Success Story. Ships with ready-made Word templates and an editor in the admin.</p>
+          <div class="tags"><span>Word import</span><span>5 post designs</span><span>Admin editor</span></div>
+          <span class="private">Source not public</span>
         </article>
       </div>
     </div>
@@ -871,7 +923,11 @@ setTimeout(function(){ if (!window.__pfOk) document.documentElement.className +=
       'يسجّل نوع منشور «عضو فريق» بحقول ملف غنية، ويعرض الأعضاء في الواجهة كشبكة أو سلايدر بثمانية أنماط بطاقات قابلة للاختيار وسلوك نقر قابل للتهيئة.',
       'سلايدر بانر يعرض صورًا منفصلة للحاسوب والجوال لكل شريحة، مع مجموعات نصية متبدّلة بتوقيت مستقل لكل مجموعة. يتضمّن كلاسات أمان وقاعدة بيانات وتفعيل خاصة به.',
       'نماذج هواتف ببطاقات تنقلب كبطاقات أسعار — كل باقة تنقلب من وجه السعر إلى فيديو ملء الشاشة، مع زر حجز، وتبويبات أسعار بنسب تعديل، ودعم RTL، وأدوات تشغيل للجوال.',
-      'عرض أسعار بأسلوب Reels / TikTok مبني حول نموذج هاتف، مع تجربة ريلز عند التمرير ودعوة لإجراء الحجز.'
+      'عرض أسعار بأسلوب Reels / TikTok مبني حول نموذج هاتف، مع تجربة ريلز عند التمرير ودعوة لإجراء الحجز.',
+      'تحسين صور ووردبريس على طريقة Imagify — ضغط تلقائي عند الرفع، وتحسين جماعي قابل للاستئناف للمكتبة كاملة، وتحويل إلى WebP مع بديل &lt;picture&gt;، ونسخ احتياطي واستعادة بنقرة واحدة. يضغط محليًا عبر GD / Imagick أو عبر واجهة TinyPNG السحابية.',
+      'أزرار دعوة لإجراء بتوهّج نيون متحرّك، لكل زر كود قصير خاص به وإجراء قابل للتهيئة — فتح نافذة منبثقة بنموذج، أو رابط، أو بدء اتصال هاتفي، أو إرسال بريد إلكتروني — وكلها تُدار من شاشة واحدة في لوحة التحكم.',
+      'بطاقات أسعار متجاوبة بمدير مرئي في لوحة التحكم — إضافة الخطط وتعديلها وإعادة ترتيبها، وتبديل أيقونة لكل بطاقة، ووصف فوق قائمة المزايا، وشارة «الأكثر طلبًا» — بتخطيط شبكة أو دوّار. تُعرض في أي مكان عبر كود قصير.',
+      'ارفع ملف Word أو اكتب مقالًا فيُعرض بالتصميم الخاص بنوعه — رؤية، أو بحث، أو مدونة، أو دراسة حالة، أو قصة نجاح. يأتي مع قوالب Word جاهزة ومحرّر في لوحة التحكم.'
     ],
     repo: 'عرض المصدر',
     jobH3: ['مطوّر ووردبريس','مطوّر مستقل','مطوّر iOS — برنامج تطوير المهارات','ضمان الجودة','مطوّر ووردبريس وجوملا'],
@@ -912,7 +968,8 @@ setTimeout(function(){ if (!window.__pfOk) document.documentElement.className +=
     ['.skill h3', AR.skillH3],
     ['.skill p', AR.skillP],
     ['.proj p', AR.projP],
-    ['.repo span', AR.repo],
+    ['.repo span', AR.repo, true],            // same text on every card
+    ['.private', ['مصدر الكود غير منشور']],
     ['.job h3', AR.jobH3],
     ['.job .org', AR.jobOrg],
     ['.job li', AR.jobLi],
@@ -941,6 +998,7 @@ setTimeout(function(){ if (!window.__pfOk) document.documentElement.className +=
       MAP.forEach(function(pair){
         var ns = nodes(pair[0]), v = pair[1];
         if (Array.isArray(v)) ns.forEach(function(n,i){ apply(n, v[i]); });
+        else if (pair[2]) ns.forEach(function(n){ apply(n, v); });   // one string for every match
         else if (ns[0]) apply(ns[0], v);
       });
       html.setAttribute('lang','ar');
