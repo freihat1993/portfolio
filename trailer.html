@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!--
+  Trailer relay for the Master IPTV Player TV apps (author: Mohammed Freihat).
+  A packaged TV app has no web address, and YouTube refuses to play an embedded video for a page that sends none (error 153).
+  This page has a real https address. It holds the YouTube player and only passes the messages between the player and the app that opened it:
+  the app sends the player's commands (play, mute, load another video) and gets the player's events back. It stores nothing and sends nothing anywhere else.
+  Use:  trailer.html?v=VIDEO_ID   (11 characters: letters, digits, - and _)
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Trailer relay</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<script>
+(function () {
+  var m = /[?&]v=([\w-]{11})(&|$)/.exec(location.search);
+  if (!m) return;
+  var f = document.createElement('iframe');
+  f.allow = 'autoplay; encrypted-media';
+  f.src = 'https://www.youtube-nocookie.com/embed/' + m[1] +
+    '?autoplay=1&mute=1&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&cc_load_policy=0&vq=large&enablejsapi=1&origin=' +
+    encodeURIComponent(location.origin);
+  document.body.appendChild(f);
+  // app -> player, and player -> app; nothing else is forwarded
+  window.addEventListener('message', function (e) {
+    if (e.source === window.parent) { try { f.contentWindow.postMessage(e.data, '*'); } catch (x) {} }
+    else if (e.source === f.contentWindow) { try { window.parent.postMessage(e.data, '*'); } catch (x) {} }
+  });
+})();
+</script>
+</body>
+</html>
